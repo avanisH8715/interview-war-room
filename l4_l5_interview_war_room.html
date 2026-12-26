@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L4/L5 Interview War Room (Dec 27, 2026 – Jan 31, 2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for sleek dark/light experience */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Reset All Progress?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        This will permanently clear all completed checkboxes, flagged review items, and daily reflection notes from this browser. Consider exporting a JSON backup first.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/20">
+          W
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            L4/L5 Interview War Room
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            Google L4 &amp; Amazon L5 • Dec 27, 2026 – Jan 31, 2027
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="quickExportICS()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Export .ics</span>
+        </button>
+        <button onclick="toggleTheme()" id="theme-btn" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI Dashboard Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Progress</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-overall" class="text-2xl font-extrabold text-slate-900 dark:text-white">0%</span>
+          <span id="kpi-overall-count" class="text-xs font-mono text-slate-500 dark:text-slate-400">0/0</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-overall-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Google L4 Ready</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-google" class="text-2xl font-extrabold text-slate-900 dark:text-white">0%</span>
+          <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">Primary</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-google-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Amazon L5 Ready</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-amazon" class="text-2xl font-extrabold text-slate-900 dark:text-white">0%</span>
+          <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">SDE-2</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-amazon-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Current Streak</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpi-streak" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">days</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-500 dark:text-slate-400 truncate" id="kpi-flagged-summary">0 flagged for review</div>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Countdown</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="kpi-days-left" class="text-2xl font-extrabold text-slate-900 dark:text-white">36</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">days to Jan 31</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">Target: 100% Ready</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex overflow-x-auto gap-1.5 p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
+      <button onclick="switchTab('mission')" id="tab-btn-mission" class="tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        🎯 Today's Mission
+      </button>
+      <button onclick="switchTab('roadmap')" id="tab-btn-roadmap" class="tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        🗓️ 36-Day Roadmap
+      </button>
+      <button onclick="switchTab('review')" id="tab-btn-review" class="tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        🔁 Review Queue <span id="review-badge" class="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-rose-500/20 text-rose-500 font-bold">0</span>
+      </button>
+      <button onclick="switchTab('playbook')" id="tab-btn-playbook" class="tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        📘 HLD &amp; LLD Playbook
+      </button>
+      <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+        🔔 Calendar &amp; Backup
+      </button>
+    </nav>
+
+    <!-- TAB 1: TODAY'S MISSION -->
+    <section id="tab-mission" class="tab-panel space-y-5 fade-in">
+      <!-- Day Selector Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <button onclick="changeDay(-1)" id="btn-prev-day" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition" title="Previous Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <select id="day-selector" onchange="selectDayByIndex(this.value)" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </select>
+          <button onclick="changeDay(1)" id="btn-next-day" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition" title="Next Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button onclick="jumpToToday()" class="ml-1 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition">
+            Today
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Daily Completion</div>
+            <div id="day-progress-text" class="text-sm font-bold text-slate-900 dark:text-white">0 / 0 tasks (0%)</div>
+          </div>
+          <div class="w-28 h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="day-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Header Banner -->
+      <div id="day-banner" class="bg-gradient-to-r from-indigo-600/10 via-slate-900/5 to-emerald-600/10 dark:from-indigo-500/15 dark:via-slate-900 dark:to-emerald-500/15 border border-indigo-200/60 dark:border-indigo-500/20 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="day-week-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Week 1</span>
+            <span id="day-type-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Weekend Sprint</span>
+          </div>
+          <span id="day-hours-badge" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/80 px-2.5 py-1 rounded-lg">Est. 5.5 hrs</span>
+        </div>
+        <h2 id="day-theme-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white"></h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+          AI-Era Rule: Code in a plain editor without autocomplete, verbalize trade-offs before coding, and dry-run edge cases aloud.
+        </p>
+      </div>
+
+      <!-- Task List -->
+      <div id="mission-tasks-list" class="space-y-3"></div>
+
+      <!-- Daily Reflection / Morning & Night Audit -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <label for="day-notes" class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>📝 Morning Plan &amp; Night Audit Notes</span>
+          </label>
+          <span id="notes-saved-indicator" class="text-xs text-emerald-500 font-medium opacity-0 transition-opacity">Saved</span>
+        </div>
+        <textarea id="day-notes" rows="4" oninput="saveDayNotes()" placeholder="Morning: What is my focus window today?&#10;Night Audit: Which problem felt shaky? What bug did I catch during dry-run? Any LP story metric to refine?" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 2: 36-DAY ROADMAP & HEATMAP -->
+    <section id="tab-roadmap" class="tab-panel hidden space-y-6 fade-in">
+      <!-- Heatmap Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">36-Day Execution Heatmap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Click any day to jump directly into its mission checklist.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>0%</span>
+            <span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-800"></span>
+            <span class="w-3.5 h-3.5 rounded bg-indigo-500/40"></span>
+            <span class="w-3.5 h-3.5 rounded bg-emerald-500/60"></span>
+            <span class="w-3.5 h-3.5 rounded bg-emerald-500"></span>
+            <span>100%</span>
+          </div>
+        </div>
+        <div id="heatmap-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-12 gap-2"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase text-slate-500">Week:</span>
+          <select id="filter-week" onchange="renderRoadmapList()" class="bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white">
+            <option value="all">All 5 Weeks</option>
+            <option value="1">Week 1 (Dec 27 – Jan 3)</option>
+            <option value="2">Week 2 (Jan 4 – Jan 10)</option>
+            <option value="3">Week 3 (Jan 11 – Jan 17)</option>
+            <option value="4">Week 4 (Jan 18 – Jan 24)</option>
+            <option value="5">Week 5 (Jan 25 – Jan 31)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase text-slate-500">Category:</span>
+          <select id="filter-category" onchange="renderRoadmapList()" class="bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white">
+            <option value="all">All Categories</option>
+            <option value="DSA">DSA</option>
+            <option value="LLD">LLD / OOD</option>
+            <option value="HLD">HLD System Design</option>
+            <option value="Behavioral">Behavioral / LP</option>
+            <option value="Mock">Timed Mocks</option>
+            <option value="Review">Spaced Review</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Roadmap Cards -->
+      <div id="roadmap-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: REVIEW QUEUE (SPACED REPETITION) -->
+    <section id="tab-review" class="tab-panel hidden space-y-4 fade-in">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Spaced Repetition &amp; Weak-Spot Queue</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Whenever you struggle with a problem, need a hint, or miss a follow-up twist, click <strong>Flag for Re-solve</strong>. Clear this queue every Sunday until it hits zero on Jan 31.
+        </p>
+      </div>
+      <div id="review-queue-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 4: HLD & LLD PLAYBOOK -->
+    <section id="tab-playbook" class="tab-panel hidden space-y-4 fade-in">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">High-Signal HLD, LLD &amp; AI-Era Playbook</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Keep these frameworks internalized for weekend deep dives and timed mock interviews.
+        </p>
+      </div>
+
+      <!-- Collapsible Card 1: Google L4 HLD -->
+      <details open class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <summary class="cursor-pointer p-5 font-bold text-slate-900 dark:text-white flex items-center justify-between select-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <span class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 text-xs">Google L4</span> 45-Minute HLD System Design Framework</span>
+          <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 space-y-3">
+          <ol class="list-decimal list-inside space-y-2">
+            <li><strong>Users &amp; Core Actions (5 min):</strong> Lock down 2–3 core functional requirements and 2 non-functional requirements (Consistency vs Availability, Latency SLA, Read:Write ratio). Skip vanity math; only calculate storage/QPS if it drives a sharding or caching decision.</li>
+            <li><strong>API &amp; Data Model (8 min):</strong> Define clean REST/gRPC endpoints (with pagination &amp; idempotency keys) and core DB schema (SQL vs NoSQL justification).</li>
+            <li><strong>Identify the Bottleneck (2 min):</strong> State explicitly what breaks first (e.g., "Hot-key writes on viral posts", "Seat double-booking race condition", or "Large blob upload bandwidth").</li>
+            <li><strong>Simple End-to-End Design (10 min):</strong> Draw the clean happy path: Client → Load Balancer → App Servers → Primary DB / Object Storage.</li>
+            <li><strong>10x Scale &amp; Trade-offs (20 min):</strong> Deep-dive into 2–3 critical bottlenecks: Caching (Write-through vs Cache-aside + invalidation), Async Queues (Kafka/PubSub + DLQ), Sharding keys (avoiding hot partitions), and failure modes.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- Collapsible Card 2: Amazon L5 LLD -->
+      <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <summary class="cursor-pointer p-5 font-bold text-slate-900 dark:text-white flex items-center justify-between select-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <span class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs">Amazon L5</span> LLD / Object-Oriented Design Checklist</span>
+          <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 space-y-3">
+          <ul class="list-disc list-inside space-y-2">
+            <li><strong>Clarify Extensibility First:</strong> Ask "What rules are likely to change?" (e.g., pricing strategies, notification channels, vehicle types, discount rules).</li>
+            <li><strong>Core Entities &amp; Interfaces:</strong> Separate Data Models (`Booking`, `Spot`, `User`) from Service/Orchestrator classes (`BookingService`, `LockManager`).</li>
+            <li><strong>SOLID &amp; Patterns (Only Where Needed):</strong>
+              <span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Strategy</span> (interchangeable pricing/routing),
+              <span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Factory</span> (object creation),
+              <span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Observer</span> (event/alerting fan-out),
+              <span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">State</span> (order/ticket lifecycle).
+            </li>
+            <li><strong>Concurrency &amp; Thread-Safety:</strong> Explicitly handle race conditions (e.g., `ConcurrentHashMap`, fine-grained `ReentrantLock` per resource ID, or atomic compare-and-swap).</li>
+            <li><strong>Clean, Runnable Code:</strong> Write modular classes with clear method signatures, custom exceptions, and a small `main` driver demonstrating the workflow.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- Collapsible Card 3: Concurrency & DB Locking -->
+      <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <summary class="cursor-pointer p-5 font-bold text-slate-900 dark:text-white flex items-center justify-between select-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <span class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs">Backend</span> Concurrency, Locking &amp; Idempotency Cheat Sheet</span>
+          <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 grid sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white mb-1">Optimistic Locking</h4>
+            <p class="text-xs leading-relaxed">Add a `version` column. `UPDATE seats SET status='BOOKED', version=version+1 WHERE id=? AND version=?`. Best for low-to-medium contention; zero DB lock holding, retry on 0 rows affected.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white mb-1">Pessimistic Locking</h4>
+            <p class="text-xs leading-relaxed">`SELECT ... FOR UPDATE` inside a DB transaction. Best for high contention (flash sales, bank ledgers) where retries would thrash. Watch out for deadlocks (always lock IDs in sorted order).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white mb-1">Distributed Locks (Redis)</h4>
+            <p class="text-xs leading-relaxed">`SET key unique_val NX PX 10000` with TTL to prevent zombie locks, and Lua script to release only if `unique_val` matches. Use fencing tokens if strict correctness is needed across GC pauses.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold text-slate-900 dark:text-white mb-1">Idempotency Keys</h4>
+            <p class="text-xs leading-relaxed">Client sends `Idempotency-Key: uuid`. Store key + response hash in DB/Redis with unique constraint. Guarantees retries on network timeouts never double-charge or double-book.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- Collapsible Card 4: AI-Era Survival Rules -->
+      <details class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <summary class="cursor-pointer p-5 font-bold text-slate-900 dark:text-white flex items-center justify-between select-none hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+          <span class="flex items-center gap-2.5"><span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 text-xs">Late-2026</span> AI-Era Interview Survival Rules</span>
+          <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 space-y-2">
+          <p><strong>1. Zero-AI Plain Editor Fluency:</strong> Practice writing syntactically clean code without IDE autocomplete or Copilot. Google has brought at least one loop round back in-person to verify independent reasoning.</p>
+          <p><strong>2. Verbalize Before Typing:</strong> Spend 5–8 minutes agreeing on brute force → optimal approach → time/space complexity → edge cases before writing line 1.</p>
+          <p><strong>3. Expect Constraint-Changing Follow-ups:</strong> Half the L4 signal is how you adapt when the interviewer says: "What if the data doesn't fit in RAM?", "What if it's a live stream?", or "What if we have 100x more reads than writes?".</p>
+          <p><strong>4. Responsible AI Behavioral Story:</strong> Prepare 1 concrete STAR story showing how you used AI tools to accelerate engineering velocity while catching subtle AI-generated bugs/security flaws through rigorous testing and code review.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- TAB 5: CALENDAR (.ICS) & SYNC/BACKUP -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-6 fade-in">
+      <!-- ICS Generator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Google Calendar 2x Daily Notification Generator (.ics)</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Generates a single RFC-5545 compliant <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">.ics</code> file with <strong>72 events</strong> (Morning Check-in + Night Completion Audit for all 36 days, Dec 27 – Jan 31) with popup notifications. Import it once in Google Calendar (Settings → Import &amp; Export).
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Morning Check-in</label>
+            <input type="time" id="ics-morning-time" value="08:00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-mono text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Night Audit</label>
+            <input type="time" id="ics-night-time" value="22:00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-mono text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Timezone</label>
+            <input type="text" id="ics-timezone" value="Asia/Kolkata" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-mono text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tracker URL (Optional)</label>
+            <input type="url" id="ics-tracker-url" placeholder="https://you.github.io/war-room/" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="downloadICS()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download 72-Event .ics File
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Backup & Portability -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Progress Backup &amp; Portability</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            All progress is saved automatically in your browser's <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">localStorage</code>. Export JSON to transfer progress between laptop and phone.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            Export Progress (JSON)
+          </button>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white transition">
+            Import Progress (JSON)
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition ml-auto">
+            Reset All Progress
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 36-DAY CURRICULUM DATASET (2026-12-27 to 2027-01-31)
+    // =========================================================================
+    const CURRICULUM = [
+      // ================= WEEK 1: CORE DSA FOUNDATIONS + STAR BANK =================
+      {
+        date: "2026-12-27", dayOfWeek: "Sunday", week: 1, isWeekend: true, hours: 5.5,
+        theme: "Kickoff: Arrays & Hashing + HLD Fundamentals + STAR Bank",
+        tasks: [
+          { id: "d01-t1", title: "LC 1: Two Sum", category: "DSA", difficulty: "Easy", company: "Both", mins: 20, url: "https://leetcode.com/problems/two-sum/", twist: "What if the array is sorted and O(1) extra space is required? What if there are duplicate values and you must return all unique index pairs?" },
+          { id: "d01-t2", title: "LC 49: Group Anagrams", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/group-anagrams/", twist: "Avoid O(K log K) sorting per string—use a 26-char frequency signature. Follow-up: What if strings contain full Unicode characters?" },
+          { id: "d01-t3", title: "LC 128: Longest Consecutive Sequence", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/longest-consecutive-sequence/", twist: "Prove strict O(N) time by only starting chains when (num - 1) is absent. Follow-up: How would you handle a continuous stream of integers (Union-Find)?" },
+          { id: "d01-t4", title: "LC 238: Product of Array Except Self", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/product-of-array-except-self/", twist: "Solve in O(1) extra space (excluding output) without division. Dry-run arrays containing 1 zero vs 2 zeros." },
+          { id: "d01-t5", title: "HLD Fundamentals: Latency Numbers, Load Balancers & Caching", category: "HLD", company: "Both", mins: 90, twist: "Memorize L1/RAM/SSD/Network latency orders of magnitude. Compare L4 vs L7 Load Balancers and Cache-Aside vs Write-Through invalidation." },
+          { id: "d01-t6", title: "Setup 8 STAR Story Skeletons (Googleyness + Amazon LPs)", category: "Behavioral", company: "Both", mins: 90, twist: "Draft bullet points (Situation, Task, Action, Quantified Result) for 8 real projects covering Ownership, Dive Deep, Ambiguity, Conflict, and Responsible AI usage." }
+        ]
+      },
+      {
+        date: "2026-12-28", dayOfWeek: "Monday", week: 1, isWeekend: false, hours: 1.5,
+        theme: "Two Pointers Core + LP: Ownership",
+        tasks: [
+          { id: "d02-t1", title: "LC 15: 3Sum", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/3sum/", twist: "Eliminate duplicates cleanly without a HashSet. Follow-up: Generalize to k-Sum and state the exact time complexity." },
+          { id: "d02-t2", title: "LC 11: Container With Most Water", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/container-with-most-water/", twist: "Prove mathematically why moving the shorter pointer never skips the optimal container." },
+          { id: "d02-t3", title: "LP Story Draft: Ownership (Amazon L5)", category: "Behavioral", company: "Amazon", mins: 25, twist: "Write a 2-minute spoken narrative where you owned a cross-team failure or tech debt outside your direct scope and drove measurable impact." }
+        ]
+      },
+      {
+        date: "2026-12-29", dayOfWeek: "Tuesday", week: 1, isWeekend: false, hours: 1.5,
+        theme: "Two Pointers Hard & Sliding Window + LP: Dive Deep",
+        tasks: [
+          { id: "d03-t1", title: "LC 42: Trapping Rain Water", category: "DSA", difficulty: "Hard", company: "Both", mins: 40, url: "https://leetcode.com/problems/trapping-rain-water/", twist: "Implement the O(1) space two-pointer solution. Follow-up: What if the terrain is a 2D matrix (LC 407 concept with Min-Heap)?" },
+          { id: "d03-t2", title: "LC 3: Longest Substring Without Repeating Characters", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/", twist: "Jump the left pointer directly using last-seen index map. Dry-run 'abba' to ensure left pointer never moves backward." },
+          { id: "d03-t3", title: "LP Story Draft: Dive Deep (Amazon L5)", category: "Behavioral", company: "Amazon", mins: 25, twist: "Focus on a production bug or performance bottleneck where you audited metrics/logs down to root cause instead of applying a band-aid." }
+        ]
+      },
+      {
+        date: "2026-12-30", dayOfWeek: "Wednesday", week: 1, isWeekend: false, hours: 1.5,
+        theme: "Sliding Window Mastery + Googleyness: Ambiguity",
+        tasks: [
+          { id: "d04-t1", title: "LC 424: Longest Repeating Character Replacement", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/longest-repeating-character-replacement/", twist: "Explain why maxFreq doesn't need to be decremented when shrinking the window (O(N) vs O(26N))." },
+          { id: "d04-t2", title: "LC 76: Minimum Window Substring", category: "DSA", difficulty: "Hard", company: "Both", mins: 40, url: "https://leetcode.com/problems/minimum-window-substring/", twist: "Handle duplicate characters in target string t cleanly using 'have' vs 'need' counters. Follow-up: What if s is a giant stream on disk?" },
+          { id: "d04-t3", title: "Googleyness Story: Navigating Ambiguity", category: "Behavioral", company: "Google", mins: 20, twist: "Show how you turned a vague product request into a crisp technical spec, aligned stakeholders, and iterated on feedback." }
+        ]
+      },
+      {
+        date: "2026-12-31", dayOfWeek: "Thursday", week: 1, isWeekend: false, hours: 1.5,
+        theme: "Stack & Monotonic Stack + Googleyness: Conflict",
+        tasks: [
+          { id: "d05-t1", title: "LC 155: Min Stack", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/min-stack/", twist: "Follow-up: How do you implement MaxStack with O(log N) popMax() (Doubly Linked List + TreeMap/Heap)?" },
+          { id: "d05-t2", title: "LC 739: Daily Temperatures", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/daily-temperatures/", twist: "Solve with monotonic decreasing stack in O(N). Follow-up: Can you solve in O(1) extra space by iterating right-to-left using the answer array?" },
+          { id: "d05-t3", title: "Googleyness Story: Constructive Conflict", category: "Behavioral", company: "Google", mins: 35, twist: "Describe a technical disagreement with a senior peer. Emphasize psychological safety, data-driven resolution, and preserving the relationship." }
+        ]
+      },
+      {
+        date: "2027-01-01", dayOfWeek: "Friday", week: 1, isWeekend: false, hours: 2.0,
+        theme: "Monotonic Stack Hard & Binary Search + LLD Basics",
+        tasks: [
+          { id: "d06-t1", title: "LC 84: Largest Rectangle in Histogram", category: "DSA", difficulty: "Hard", company: "Both", mins: 45, url: "https://leetcode.com/problems/largest-rectangle-in-histogram/", twist: "Single-pass monotonic stack with sentinel 0 at the end. Dry-run strictly increasing and strictly decreasing arrays." },
+          { id: "d06-t2", title: "LC 875: Koko Eating Bananas", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/koko-eating-bananas/", twist: "Binary Search on Answer template. Watch for integer overflow in total hours calculation (use 64-bit int)." },
+          { id: "d06-t3", title: "LLD Basics: SOLID Principles & UML Class Diagrams", category: "LLD", company: "Amazon", mins: 45, twist: "Review Single Responsibility, Open-Closed, and Dependency Inversion with 1 concrete code example each." }
+        ]
+      },
+      {
+        date: "2027-01-02", dayOfWeek: "Saturday", week: 1, isWeekend: true, hours: 5.5,
+        theme: "Binary Search & Time-Based DS + LLD Parking Lot + Mock #1",
+        tasks: [
+          { id: "d07-t1", title: "LC 981: Time Based Key-Value Store", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/time-based-key-value-store/", twist: "NeetCode 150 classic! Follow-up: What if timestamps are NOT strictly increasing on set()? (Use TreeMap / Balanced BST)." },
+          { id: "d07-t2", title: "LC 33: Search in Rotated Sorted Array", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/search-in-rotated-sorted-array/", twist: "Identify which half is sorted at every step. Follow-up: How does complexity degrade if duplicates are allowed (LC 81)?" },
+          { id: "d07-t3", title: "LC 4: Median of Two Sorted Arrays", category: "DSA", difficulty: "Hard", company: "Google", mins: 50, url: "https://leetcode.com/problems/median-of-two-sorted-arrays/", twist: "Binary search on the smaller array partition in O(log(min(M, N))). Dry-run odd vs even combined lengths and empty array." },
+          { id: "d07-t4", title: "LLD Deep Dive: Design Parking Lot (Extensible Pricing & Concurrency)", category: "LLD", company: "Amazon", mins: 120, twist: "Support multiple floors, spot types, Strategy pattern for hourly/weekend pricing, and thread-safe spot allocation." },
+          { id: "d07-t5", title: "45-Min Timed Mock #1 (Plain Editor, No Autocomplete)", category: "Mock", company: "Google", mins: 60, twist: "Pick 2 unseen Mediums (Arrays/Sliding Window/Binary Search). Record yourself explaining trade-offs aloud, code in Notepad/Google Doc, and grade yourself." }
+        ]
+      },
+      {
+        date: "2027-01-03", dayOfWeek: "Sunday", week: 1, isWeekend: true, hours: 5.5,
+        theme: "Linked Lists Mastery + HLD URL Shortener & Rate Limiter + Review",
+        tasks: [
+          { id: "d08-t1", title: "LC 146: LRU Cache", category: "DSA", difficulty: "Medium", company: "Both", mins: 40, url: "https://leetcode.com/problems/lru-cache/", twist: "Implement Doubly Linked List + HashMap from scratch (no LinkedHashMap shortcut). Follow-up: Make it thread-safe for high read concurrency." },
+          { id: "d08-t2", title: "LC 23: Merge k Sorted Lists", category: "DSA", difficulty: "Hard", company: "Both", mins: 35, url: "https://leetcode.com/problems/merge-k-sorted-lists/", twist: "Compare Min-Heap O(N log k) vs Divide-and-Conquer O(N log k) with O(1) space. Follow-up: What if lists are huge files on disk?" },
+          { id: "d08-t3", title: "LC 25: Reverse Nodes in k-Group", category: "DSA", difficulty: "Hard", company: "Amazon", mins: 40, url: "https://leetcode.com/problems/reverse-nodes-in-k-group/", twist: "Iterative O(1) space pointer manipulation. Dry-run when length is not a multiple of k." },
+          { id: "d08-t4", title: "LC 138: Copy List with Random Pointer", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/copy-list-with-random-pointer/", twist: "Solve in O(1) extra space by interweaving cloned nodes, then separating." },
+          { id: "d08-t5", title: "HLD Deep Dive: URL Shortener & Distributed Rate Limiter", category: "HLD", company: "Both", mins: 105, twist: "Cover Base62 encoding, KGS/Snowflake IDs, Token Bucket vs Sliding Window Log in Redis (Lua scripts for atomicity)." },
+          { id: "d08-t6", title: "Week 1 Spaced Repetition Review", category: "Review", company: "Both", mins: 60, twist: "Re-solve every problem flagged in your Review Queue from Week 1 without looking at previous code." }
+        ]
+      },
+
+      // ================= WEEK 2: TREES, TRIES, HEAPS, INTERVALS & LLD =================
+      {
+        date: "2027-01-04", dayOfWeek: "Monday", week: 2, isWeekend: false, hours: 1.5,
+        theme: "Binary Trees Core + LP: Customer Obsession",
+        tasks: [
+          { id: "d09-t1", title: "LC 102: Binary Tree Level Order Traversal", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/binary-tree-level-order-traversal/", twist: "BFS with queue size snapshot. Follow-up: Zigzag level order or Right Side View." },
+          { id: "d09-t2", title: "LC 236: Lowest Common Ancestor of a Binary Tree", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/", twist: "Follow-up: What if p or q might NOT exist in the tree? What if nodes have parent pointers (LC 1650)?" },
+          { id: "d09-t3", title: "LP Story Draft: Customer Obsession (Amazon L5)", category: "Behavioral", company: "Amazon", mins: 30, twist: "Highlight a time you worked backward from a customer pain point even when it meant pushing back on an easier internal shortcut." }
+        ]
+      },
+      {
+        date: "2027-01-05", dayOfWeek: "Tuesday", week: 2, isWeekend: false, hours: 1.5,
+        theme: "Binary Trees Advanced + LP: Bias for Action",
+        tasks: [
+          { id: "d10-t1", title: "LC 105: Construct Binary Tree from Preorder and Inorder Traversal", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/", twist: "Use HashMap for O(1) inorder index lookup and pass index bounds (no array slicing) to achieve O(N) time." },
+          { id: "d10-t2", title: "LC 124: Binary Tree Maximum Path Sum", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/binary-tree-maximum-path-sum/", twist: "Distinguish between 'gain returned to parent' vs 'split path updating global max'. Dry-run all-negative node values." },
+          { id: "d10-t3", title: "LP Story Draft: Bias for Action (Amazon L5)", category: "Behavioral", company: "Amazon", mins: 15, twist: "Show a reversible (two-way door) decision you made quickly with 70% data to unblock a launch." }
+        ]
+      },
+      {
+        date: "2027-01-06", dayOfWeek: "Wednesday", week: 2, isWeekend: false, hours: 1.5,
+        theme: "BST & Serialization + Googleyness: Changing Mind",
+        tasks: [
+          { id: "d11-t1", title: "LC 230: Kth Smallest Element in a BST", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/", twist: "Iterative inorder traversal. Follow-up: If the BST is modified frequently (insert/delete), how do you answer kthSmallest in O(H)? (Augment nodes with subtree size)." },
+          { id: "d11-t2", title: "LC 297: Serialize and Deserialize Binary Tree", category: "DSA", difficulty: "Hard", company: "Both", mins: 45, url: "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/", twist: "Preorder DFS with null markers ('#'). Follow-up: How to serialize an N-ary tree or a general Graph?" },
+          { id: "d11-t3", title: "Googleyness Story: Changing Your Mind With Data", category: "Behavioral", company: "Google", mins: 20, twist: "Describe a design you championed, then abandoned after benchmarks or peer feedback proved a better alternative." }
+        ]
+      },
+      {
+        date: "2027-01-07", dayOfWeek: "Thursday", week: 2, isWeekend: false, hours: 1.5,
+        theme: "Tries + LLD: Strategy & Factory Patterns",
+        tasks: [
+          { id: "d12-t1", title: "LC 208: Implement Trie (Prefix Tree)", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/implement-trie-prefix-tree/", twist: "Compare fixed array[26] vs HashMap children for memory vs speed. Add a delete(word) method cleanly." },
+          { id: "d12-t2", title: "LC 211: Design Add and Search Words Data Structure", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/design-add-and-search-words-data-structure/", twist: "Trie + DFS backtracking for '.' wildcard. Analyze worst-case complexity when input is '.....'." },
+          { id: "d12-t3", title: "LLD Concept: Strategy & Factory Patterns", category: "LLD", company: "Amazon", mins: 30, twist: "Write a clean 40-line example of a PaymentProcessor using Strategy + Factory without giant if/else chains." }
+        ]
+      },
+      {
+        date: "2027-01-08", dayOfWeek: "Friday", week: 2, isWeekend: false, hours: 1.5,
+        theme: "Trie + Grid & Heaps + LLD: Observer & State",
+        tasks: [
+          { id: "d13-t1", title: "LC 212: Word Search II", category: "DSA", difficulty: "Hard", company: "Both", mins: 40, url: "https://leetcode.com/problems/word-search-ii/", twist: "Build Trie of words + prune leaf nodes from Trie after finding a word to avoid TLE on large boards." },
+          { id: "d13-t2", title: "LC 215: Kth Largest Element in an Array", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/kth-largest-element-in-an-array/", twist: "Compare Min-Heap O(N log k) vs Quickselect O(N) avg. Follow-up: What if the array is a 10TB stream across 100 machines?" },
+          { id: "d13-t3", title: "LLD Concept: Observer & State Patterns", category: "LLD", company: "Amazon", mins: 25, twist: "Map out an Order Lifecycle (CREATED → PAID → SHIPPED → DELIVERED) using State pattern + Observer for notifications." }
+        ]
+      },
+      {
+        date: "2027-01-09", dayOfWeek: "Saturday", week: 2, isWeekend: true, hours: 5.5,
+        theme: "Heaps & Streams + LLD Notification System + Mock #2",
+        tasks: [
+          { id: "d14-t1", title: "LC 295: Find Median from Data Stream", category: "DSA", difficulty: "Hard", company: "Both", mins: 40, url: "https://leetcode.com/problems/find-median-from-data-stream/", twist: "Two Heaps (MaxHeap + MinHeap). Follow-up: If 99% of numbers are in [0, 100], how do you optimize space & time? (Bucket counts)." },
+          { id: "d14-t2", title: "LC 621: Task Scheduler", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/task-scheduler/", twist: "Compare Max-Heap + Cooldown Queue simulation vs O(N) math formula. Follow-up: Return the actual execution order." },
+          { id: "d14-t3", title: "LC 355: Design Twitter", category: "DSA", difficulty: "Medium", company: "Both", mins: 40, url: "https://leetcode.com/problems/design-twitter/", twist: "Pull model using Merge-K-Lists (Min/Max Heap) for getNewsFeed(). Discuss Push vs Pull trade-off for celebrities." },
+          { id: "d14-t4", title: "LLD Deep Dive: Design Alerting & Notification System", category: "LLD", company: "Amazon", mins: 120, twist: "Amazon L5 favorite: Support Email/SMS/Push channels, user preferences, rate-limiting per user, retry with backoff, and extensible templates." },
+          { id: "d14-t5", title: "45-Min Timed Mock #2 (Trees / Heaps)", category: "Mock", company: "Google", mins: 60, twist: "Plain editor, strict 45-min timer, 2 problems (1 Medium + 1 Hard or Medium with heavy follow-up). Verbalize space/time proofs." }
+        ]
+      },
+      {
+        date: "2027-01-10", dayOfWeek: "Sunday", week: 2, isWeekend: true, hours: 5.5,
+        theme: "Intervals & Greedy + HLD Distributed KV Store + Review",
+        tasks: [
+          { id: "d15-t1", title: "LC 56: Merge Intervals", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/merge-intervals/", twist: "Follow-up: What if intervals arrive as a continuous stream? (Maintain a TreeMap / Balanced BST of disjoint intervals)." },
+          { id: "d15-t2", title: "LC 57: Insert Interval", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/insert-interval/", twist: "Clean 3-phase O(N) pass: before, overlapping, after. Dry-run empty list, insert at start, insert at end." },
+          { id: "d15-t3", title: "LC 435: Non-overlapping Intervals", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/non-overlapping-intervals/", twist: "Sort by end time (greedy activity selection). Explain why sorting by start time fails." },
+          { id: "d15-t4", title: "LC 253: Meeting Rooms II (or Interval Sweep)", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/meeting-rooms-ii/", twist: "Compare Min-Heap vs Sweep-Line (sorted start/end events). Follow-up: Return which specific room each meeting is assigned to." },
+          { id: "d15-t5", title: "HLD Deep Dive: Distributed Key-Value Store (Dynamo-style)", category: "HLD", company: "Both", mins: 120, twist: "Cover Consistent Hashing + Virtual Nodes, W + R > N Quorums, Hinted Handoff, Merkle Trees, and Vector Clocks." },
+          { id: "d15-t6", title: "Week 2 Spaced Repetition Review", category: "Review", company: "Both", mins: 60, twist: "Clear flagged Tree, Trie, and Heap problems from Week 2." }
+        ]
+      },
+
+      // ================= WEEK 3: GRAPHS, BACKTRACKING & CORE HLD =================
+      {
+        date: "2027-01-11", dayOfWeek: "Monday", week: 3, isWeekend: false, hours: 1.5,
+        theme: "Grid BFS/DFS + LP: Have Backbone; Disagree & Commit",
+        tasks: [
+          { id: "d16-t1", title: "LC 200: Number of Islands", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/number-of-islands/", twist: "Follow-up: What if the grid is too large to fit in memory (read row by row with Union-Find)? What if you cannot mutate the input grid?" },
+          { id: "d16-t2", title: "LC 994: Rotting Oranges", category: "DSA", difficulty: "Medium", company: "Amazon", mins: 35, url: "https://leetcode.com/problems/rotting-oranges/", twist: "Multi-source BFS. Dry-run when there are 0 fresh oranges initially vs unreachable fresh oranges." },
+          { id: "d16-t3", title: "LP Story Draft: Have Backbone; Disagree and Commit", category: "Behavioral", company: "Amazon", mins: 30, twist: "Share a time you respectfully challenged a manager/architect with data, and either persuaded them OR committed wholeheartedly once the decision was made." }
+        ]
+      },
+      {
+        date: "2027-01-12", dayOfWeek: "Tuesday", week: 3, isWeekend: false, hours: 1.5,
+        theme: "Graph Cloning & Reverse Multi-Source BFS + LP: Deliver Results",
+        tasks: [
+          { id: "d17-t1", title: "LC 133: Clone Graph", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/clone-graph/", twist: "DFS/BFS with oldToNew HashMap to break cycles. Dry-run null graph and single node with self-loop." },
+          { id: "d17-t2", title: "LC 417: Pacific Atlantic Water Flow", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/pacific-atlantic-water-flow/", twist: "Reverse thinking: run DFS/BFS inward from ocean borders instead of from every cell to drop complexity from O((MN)^2) to O(MN)." },
+          { id: "d17-t3", title: "LP Story Draft: Deliver Results Under Tight Deadline", category: "Behavioral", company: "Amazon", mins: 25, twist: "Show how you ruthlessly scoped MVP vs nice-to-haves to hit a hard business deadline without sacrificing quality." }
+        ]
+      },
+      {
+        date: "2027-01-13", dayOfWeek: "Wednesday", week: 3, isWeekend: false, hours: 1.5,
+        theme: "Topological Sort + Amazon L5 Dependency Twist",
+        tasks: [
+          { id: "d18-t1", title: "LC 207: Course Schedule", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/course-schedule/", twist: "Implement both Kahn's Algorithm (BFS indegree) and 3-color DFS cycle detection." },
+          { id: "d18-t2", title: "LC 210: Course Schedule II", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/course-schedule-ii/", twist: "Follow-up: Return the lexicographically smallest valid course order (replace Queue with Min-Heap in Kahn's)." },
+          { id: "d18-t3", title: "Amazon L5 Twist: Mandatory vs Optional Weighted Dependencies", category: "DSA", difficulty: "Medium", company: "Amazon", mins: 30, twist: "Design on paper: Given a DAG of build tasks with execution times, find the minimum total time to finish all tasks if infinite parallel workers exist (Critical Path / DP on DAG)." }
+        ]
+      },
+      {
+        date: "2027-01-14", dayOfWeek: "Thursday", week: 3, isWeekend: false, hours: 1.5,
+        theme: "Union-Find (DSU) + HLD: Locking & Idempotency",
+        tasks: [
+          { id: "d19-t1", title: "LC 684: Redundant Connection", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/redundant-connection/", twist: "Union-Find with Path Compression + Union by Rank (O(α(N))). Follow-up: What if the graph is directed (LC 685)?" },
+          { id: "d19-t2", title: "LC 721: Accounts Merge", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/accounts-merge/", twist: "Map each email to its first account index and union accounts sharing an email. Sort emails per component." },
+          { id: "d19-t3", title: "HLD Concept: Optimistic vs Pessimistic Locking & Idempotency", category: "HLD", company: "Both", mins: 25, twist: "Review the Playbook tab and sketch how a Payment API prevents double-charging on client retry." }
+        ]
+      },
+      {
+        date: "2027-01-15", dayOfWeek: "Friday", week: 3, isWeekend: false, hours: 1.5,
+        theme: "Shortest Path Algorithms + HLD: Kafka & Backpressure",
+        tasks: [
+          { id: "d20-t1", title: "LC 743: Network Delay Time", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/network-delay-time/", twist: "Standard Dijkstra with Min-Heap O(E log V). Explain why Dijkstra fails with negative edge weights." },
+          { id: "d20-t2", title: "LC 787: Cheapest Flights Within K Stops", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/cheapest-flights-within-k-stops/", twist: "Bellman-Ford (K+1 iterations with temp copy) or Modified BFS. Explain why naive visited[] breaks Dijkstra here." },
+          { id: "d20-t3", title: "HLD Concept: Kafka, Message Queues & Backpressure", category: "HLD", company: "Both", mins: 25, twist: "Understand partitions, consumer groups, ordering guarantees (per-key), Dead Letter Queues (DLQ), and handling consumer lag." }
+        ]
+      },
+      {
+        date: "2027-01-16", dayOfWeek: "Saturday", week: 3, isWeekend: true, hours: 5.5,
+        theme: "Advanced Graphs + LLD Ticketmaster + Mock #3",
+        tasks: [
+          { id: "d21-t1", title: "LC 127: Word Ladder", category: "DSA", difficulty: "Hard", company: "Both", mins: 40, url: "https://leetcode.com/problems/word-ladder/", twist: "BFS with pattern adjacency ('h*t') or Bidirectional BFS to cut search space exponentially." },
+          { id: "d21-t2", title: "LC 269: Alien Dictionary", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/alien-dictionary/", twist: "Build directed graph from first differing char of adjacent words + Topo Sort. Catch the prefix edge case: ['abc', 'ab'] is invalid!" },
+          { id: "d21-t3", title: "LC 332: Reconstruct Itinerary", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/reconstruct-itinerary/", twist: "Hierholzer's Algorithm (Eulerian Path) using Min-Heap per airport and post-order append." },
+          { id: "d21-t4", title: "LC 1584: Min Cost to Connect All Points", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/min-cost-to-connect-all-points/", twist: "Prim's MST in O(N^2) without building all N^2 edges upfront." },
+          { id: "d21-t5", title: "LLD Deep Dive: Design Ticketmaster / BookMyShow", category: "LLD", company: "Amazon", mins: 105, twist: "Focus on Seat Locking (temporary 10-min hold with TTL), preventing double-booking under concurrency, and Booking State machine." },
+          { id: "d21-t6", title: "45-Min Timed Mock #3 (Graphs & Shortest Path)", category: "Mock", company: "Google", mins: 60, twist: "Simulate a full Google L4 coding round in a plain text editor with a graph problem + constraint twist." }
+        ]
+      },
+      {
+        date: "2027-01-17", dayOfWeek: "Sunday", week: 3, isWeekend: true, hours: 5.5,
+        theme: "Backtracking Mastery + HLD Flash Sale / Booking + Review",
+        tasks: [
+          { id: "d22-t1", title: "LC 39: Combination Sum", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/combination-sum/", twist: "Sort candidates to prune branches early when candidate > remaining target." },
+          { id: "d22-t2", title: "LC 79: Word Search", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/word-search/", twist: "In-place visited marking + frequency pruning (reverse word if last char is rarer than first char)." },
+          { id: "d22-t3", title: "LC 131: Palindrome Partitioning", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/palindrome-partitioning/", twist: "Precompute isPalindrome[i][j] DP table to make palindrome checks O(1) during backtracking." },
+          { id: "d22-t4", title: "LC 51: N-Queens", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/n-queens/", twist: "Track columns, diag (r-c), and anti-diag (r+c) in O(1) sets/bitmasks." },
+          { id: "d22-t5", title: "HLD Deep Dive: Ticket Booking / Flash Sale System", category: "HLD", company: "Both", mins: 120, twist: "Handle 100k concurrent users fighting for 500 seats: Virtual Waiting Room, Redis inventory hold + DB pessimistic/optimistic lock, and async payment webhook." },
+          { id: "d22-t6", title: "Week 3 Spaced Repetition Review", category: "Review", company: "Both", mins: 60, twist: "Re-solve flagged Graph and Backtracking problems from Week 3." }
+        ]
+      },
+
+      // ================= WEEK 4: DYNAMIC PROGRAMMING, DESIGN DS & SCALE HLD =================
+      {
+        date: "2027-01-18", dayOfWeek: "Monday", week: 4, isWeekend: false, hours: 1.5,
+        theme: "1D DP Core + LP: Insist on Highest Standards",
+        tasks: [
+          { id: "d23-t1", title: "LC 198: House Robber", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/house-robber/", twist: "O(1) space bottom-up DP. Follow-up: Houses in a circle (LC 213) or arranged as a Binary Tree (LC 337)." },
+          { id: "d23-t2", title: "LC 322: Coin Change", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/coin-change/", twist: "Bottom-up O(amount * coins). Follow-up: Reconstruct the exact coins used, or count total unique combinations (LC 518)." },
+          { id: "d23-t3", title: "LP Story Draft: Insist on the Highest Standards", category: "Behavioral", company: "Amazon", mins: 30, twist: "Detail a time you raised the engineering bar (e.g., testing, observability, latency SLA) and made it a team-wide standard." }
+        ]
+      },
+      {
+        date: "2027-01-19", dayOfWeek: "Tuesday", week: 4, isWeekend: false, hours: 1.5,
+        theme: "1D DP Strings & LIS + LP: Invent & Simplify (AI Impact)",
+        tasks: [
+          { id: "d24-t1", title: "LC 139: Word Break", category: "DSA", difficulty: "Medium", company: "Both", mins: 35, url: "https://leetcode.com/problems/word-break/", twist: "Compare DP + HashSet vs DP + Trie. Follow-up: Return all valid segmented sentences (LC 140)." },
+          { id: "d24-t2", title: "LC 300: Longest Increasing Subsequence", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/longest-increasing-subsequence/", twist: "Implement the O(N log N) Patience Sorting (tails + binary search) solution, not just O(N^2)." },
+          { id: "d24-t3", title: "LP Story Draft: Invent & Simplify (Include Responsible AI Impact)", category: "Behavioral", company: "Both", mins: 25, twist: "Highlight how you simplified a complex workflow—bonus points for showing responsible AI adoption with verification guardrails." }
+        ]
+      },
+      {
+        date: "2027-01-20", dayOfWeek: "Wednesday", week: 4, isWeekend: false, hours: 1.5,
+        theme: "2D DP Core + Googleyness: Unblocking Teammate",
+        tasks: [
+          { id: "d25-t1", title: "LC 1143: Longest Common Subsequence", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/longest-common-subsequence/", twist: "Optimize space from O(M*N) to O(min(M, N)) using two 1D rows." },
+          { id: "d25-t2", title: "LC 72: Edit Distance", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/edit-distance/", twist: "Clearly explain the 3 transitions (Insert, Delete, Replace). Follow-up: What if each operation has a different cost?" },
+          { id: "d25-t3", title: "Googleyness Story: Unblocking a Struggling Teammate", category: "Behavioral", company: "Google", mins: 25, twist: "Show mentorship, empathy, and how you helped them grow rather than just taking over their ticket." }
+        ]
+      },
+      {
+        date: "2027-01-21", dayOfWeek: "Thursday", week: 4, isWeekend: false, hours: 1.5,
+        theme: "2D DP Grids & Knapsack + HLD: Sharding & Indexing",
+        tasks: [
+          { id: "d26-t1", title: "LC 416: Partition Equal Subset Sum", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/partition-equal-subset-sum/", twist: "0/1 Knapsack compressed to 1D boolean array (iterate target backwards!)." },
+          { id: "d26-t2", title: "LC 329: Longest Increasing Path in a Matrix", category: "DSA", difficulty: "Hard", company: "Google", mins: 35, url: "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/", twist: "DFS + Memoization (DAG DP). Explain why no visited[] set is needed because strictly increasing prevents cycles." },
+          { id: "d26-t3", title: "HLD Concept: Sharding, B-Tree vs LSM Indexing & Read Replicas", category: "HLD", company: "Both", mins: 25, twist: "Know when to pick Hash vs Range sharding, how composite indexes work, and replication lag mitigation (read-your-own-writes)." }
+        ]
+      },
+      {
+        date: "2027-01-22", dayOfWeek: "Friday", week: 4, isWeekend: false, hours: 1.5,
+        theme: "DP Hard & State Machine + HLD: CDN, Blob & Fan-out",
+        tasks: [
+          { id: "d27-t1", title: "LC 309: Best Time to Buy and Sell Stock with Cooldown", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/", twist: "Draw the 3-state machine (Held, Sold, Rest) and solve in O(N) time, O(1) space." },
+          { id: "d27-t2", title: "LC 312: Burst Balloons", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/burst-balloons/", twist: "Interval DP: think about which balloon is burst LAST in range (L, R) so subproblems stay independent." },
+          { id: "d27-t3", title: "HLD Concept: CDN, Blob Storage & Hybrid Fan-out", category: "HLD", company: "Both", mins: 20, twist: "Review pre-signed S3/GCS URLs for direct client uploads and Hybrid Fan-out (Push for normal users, Pull for celebrities)." }
+        ]
+      },
+      {
+        date: "2027-01-23", dayOfWeek: "Saturday", week: 4, isWeekend: true, hours: 5.5,
+        theme: "Google Design DS + LLD File System / Rate Limiter + Mock #4",
+        tasks: [
+          { id: "d28-t1", title: "LC 380: Insert Delete GetRandom O(1)", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/insert-delete-getrandom-o1/", twist: "ArrayList + HashMap (swap with last element on delete). Follow-up: Allow duplicates (LC 381)." },
+          { id: "d28-t2", title: "LC 460: LFU Cache", category: "DSA", difficulty: "Hard", company: "Both", mins: 45, url: "https://leetcode.com/problems/lfu-cache/", twist: "KeyMap + FreqMap (freq → Doubly Linked List) + minFreq pointer for strict O(1) get/put." },
+          { id: "d28-t3", title: "LC 1146: Snapshot Array", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/snapshot-array/", twist: "Google L4 classic! Store list of (snap_id, val) per index + Binary Search on get()." },
+          { id: "d28-t4", title: "LC 755: Pour Water (Simulation)", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/pour-water/", twist: "Clean simulation without bugs. Follow-up: Optimize for huge V droplets." },
+          { id: "d28-t5", title: "LLD Deep Dive: In-Memory File System / Rate Limiter Library", category: "LLD", company: "Both", mins: 105, twist: "Composite Pattern for File/Directory hierarchy OR pluggable RateLimiter (TokenBucket/SlidingWindow) library with clean interfaces." },
+          { id: "d28-t6", title: "45-Min Timed Mock #4 (DP + Design DS)", category: "Mock", company: "Google", mins: 60, twist: "Timed plain-editor mock focusing on state transitions and clean class API design." }
+        ]
+      },
+      {
+        date: "2027-01-24", dayOfWeek: "Sunday", week: 4, isWeekend: true, hours: 5.5,
+        theme: "Hard Mixed DSA + HLD Google Photos + Review",
+        tasks: [
+          { id: "d29-t1", title: "LC 10: Regular Expression Matching", category: "DSA", difficulty: "Hard", company: "Google", mins: 45, url: "https://leetcode.com/problems/regular-expression-matching/", twist: "2D DP / Memoization handling '*' (0 occurrences vs 1+ occurrences). Dry-run 'a*b*'." },
+          { id: "d29-t2", title: "LC 239: Sliding Window Maximum", category: "DSA", difficulty: "Hard", company: "Both", mins: 35, url: "https://leetcode.com/problems/sliding-window-maximum/", twist: "Monotonic Deque in O(N). Store indices in deque, evict out-of-window front and smaller back." },
+          { id: "d29-t3", title: "LC 729: My Calendar I (and 731 My Calendar II)", category: "DSA", difficulty: "Medium", company: "Google", mins: 35, url: "https://leetcode.com/problems/my-calendar-i/", twist: "TreeMap / Balanced BST for O(log N) booking. For Calendar II, track double-booked intervals or Sweep-Line TreeMap." },
+          { id: "d29-t4", title: "HLD Deep Dive: Design Google Photos / Street View Storage", category: "HLD", company: "Google", mins: 120, twist: "Google L4 classic: Direct-to-GCS uploads, async thumbnail/ML indexing pipeline, metadata sharding by user_id, CDN caching, and deduplication." },
+          { id: "d29-t5", title: "Week 4 Spaced Repetition Review", category: "Review", company: "Both", mins: 60, twist: "Re-solve flagged DP and Design DS problems from Week 4." }
+        ]
+      },
+
+      // ================= WEEK 5: GOOGLE L4 & AMAZON L5 SIMULATION SPRINT =================
+      {
+        date: "2027-01-25", dayOfWeek: "Monday", week: 5, isWeekend: false, hours: 1.5,
+        theme: "Google High-Freq Twist Drill + Verbalization",
+        tasks: [
+          { id: "d30-t1", title: "LC 528: Random Pick with Weight", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/random-pick-with-weight/", twist: "Prefix Sum + Binary Search. Follow-up: What if weights can be dynamically updated? (Segment Tree / Fenwick Tree)." },
+          { id: "d30-t2", title: "LC 1110: Delete Nodes And Return Forest", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/delete-nodes-and-return-forest/", twist: "Post-order DFS returning null for deleted nodes so parent pointers detach cleanly." },
+          { id: "d30-t3", title: "Verbalize Complexity & Edge Cases Drill", category: "Mock", company: "Google", mins: 30, twist: "Take 5 random solved problems and practice a 3-minute pitch for each: approach, complexity, and 4 edge cases." }
+        ]
+      },
+      {
+        date: "2027-01-26", dayOfWeek: "Tuesday", week: 5, isWeekend: false, hours: 1.5,
+        theme: "Google High-Freq Graph & Window + Googleyness Sprint",
+        tasks: [
+          { id: "d31-t1", title: "LC 815: Bus Routes", category: "DSA", difficulty: "Hard", company: "Google", mins: 40, url: "https://leetcode.com/problems/bus-routes/", twist: "BFS over ROUTES (not individual stops) to avoid TLE. Track both visitedStops and visitedRoutes." },
+          { id: "d31-t2", title: "LC 76 / 727: Minimum Window Subsequence Twist", category: "DSA", difficulty: "Hard", company: "Google", mins: 30, url: "https://leetcode.com/problems/minimum-window-substring/", twist: "Practice the subsequence variant: find shortest substring of S containing T in exact order (two-pointer forward/backward scan)." },
+          { id: "d31-t3", title: "Behavioral: 20-Min Googleyness Q&A Sprint", category: "Behavioral", company: "Google", mins: 20, twist: "Answer 4 rapid-fire Googleyness prompts aloud with strict 2-minute timer per answer." }
+        ]
+      },
+      {
+        date: "2027-01-27", dayOfWeek: "Wednesday", week: 5, isWeekend: false, hours: 1.5,
+        theme: "Amazon High-Freq DSA + Bar Raiser Cross-Questioning",
+        tasks: [
+          { id: "d32-t1", title: "LC 560: Subarray Sum Equals K", category: "DSA", difficulty: "Medium", company: "Amazon", mins: 30, url: "https://leetcode.com/problems/subarray-sum-equals-k/", twist: "Prefix Sum + HashMap. Follow-ups: (1) All positive numbers → O(1) space Sliding Window; (2) Divisible by K (LC 974); (3) 2D submatrix sum equals K." },
+          { id: "d32-t2", title: "LC 907: Sum of Subarray Minimums", category: "DSA", difficulty: "Medium", company: "Amazon", mins: 35, url: "https://leetcode.com/problems/sum-of-subarray-minimums/", twist: "Monotonic Stack contribution technique (PLE * NLE). Use strict '<' on one side and '<=' on the other to avoid double counting duplicates." },
+          { id: "d32-t3", title: "Behavioral: Amazon Bar Raiser Cross-Questioning Drill", category: "Behavioral", company: "Amazon", mins: 25, twist: "For your top 3 LP stories, answer: 'What would you do differently?', 'What was YOUR exact role vs the team?', 'What metric proved success?'." }
+        ]
+      },
+      {
+        date: "2027-01-28", dayOfWeek: "Thursday", week: 5, isWeekend: false, hours: 1.5,
+        theme: "Data Structure & Stream Drill + HLD Quick-Fire",
+        tasks: [
+          { id: "d33-t1", title: "LC 933 / 362: Design Hit Counter (Recent Calls)", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/number-of-recent-calls/", twist: "Queue for low QPS vs Circular Buffer[300] of (timestamp, count) for massive QPS per second." },
+          { id: "d33-t2", title: "LC 1472: Design Browser History", category: "DSA", difficulty: "Medium", company: "Both", mins: 25, url: "https://leetcode.com/problems/design-browser-history/", twist: "Compare Doubly Linked List vs Dynamic Array with curr/last pointers (array gives O(1) back/forward jumps!)." },
+          { id: "d33-t3", title: "HLD Quick-Fire: Web Crawler & Search Autocomplete", category: "HLD", company: "Google", mins: 40, twist: "20 min each: Politeness/URL Frontier/Bloom Filter for Crawler; Distributed Trie + Top-K caching for Autocomplete." }
+        ]
+      },
+      {
+        date: "2027-01-29", dayOfWeek: "Friday", week: 5, isWeekend: false, hours: 1.5,
+        theme: "Plain-Editor Speed & Bug-Free Drill + Finalize STAR Sheet",
+        tasks: [
+          { id: "d34-t1", title: "LC 2101: Detonate the Maximum Bombs", category: "DSA", difficulty: "Medium", company: "Google", mins: 30, url: "https://leetcode.com/problems/detonate-the-maximum-bombs/", twist: "Directed graph (bomb A reaches B ≠ B reaches A!). Avoid floating point sqrt by comparing squared distances using 64-bit ints." },
+          { id: "d34-t2", title: "LC 1091: Shortest Path in Binary Matrix", category: "DSA", difficulty: "Medium", company: "Both", mins: 30, url: "https://leetcode.com/problems/shortest-path-in-binary-matrix/", twist: "8-directional BFS. Dry-run 1x1 grid [[0]] and blocked start/end cells." },
+          { id: "d34-t3", title: "Finalize 1-Page STAR Story Cheat Sheet", category: "Behavioral", company: "Both", mins: 30, twist: "Map your 8 stories to all 16 Amazon LPs and 4 Googleyness pillars so you can recall any story in 3 seconds." }
+        ]
+      },
+      {
+        date: "2027-01-30", dayOfWeek: "Saturday", week: 5, isWeekend: true, hours: 6.0,
+        theme: "FULL GOOGLE L4 ONSITE SIMULATION",
+        tasks: [
+          { id: "d35-t1", title: "Google Onsite Round 1: Coding (45 min, Plain Editor)", category: "Mock", company: "Google", mins: 45, twist: "Unseen Medium-Hard (Graphs/Trees) + 1 constraint-changing follow-up. No IDE, no AI." },
+          { id: "d35-t2", title: "Google Onsite Round 2: Coding (45 min, Plain Editor)", category: "Mock", company: "Google", mins: 45, twist: "Unseen Medium-Hard (DP/Sliding Window) + full manual dry-run on edge cases." },
+          { id: "d35-t3", title: "Google Onsite Round 3: Coding (45 min, Plain Editor)", category: "Mock", company: "Google", mins: 45, twist: "Design-a-Data-Structure problem with O(1)/O(log N) amortized analysis." },
+          { id: "d35-t4", title: "Google Onsite Round 4: HLD — Collaborative Text Editor (45 min)", category: "HLD", company: "Google", mins: 45, twist: "Cover WebSockets, OT vs CRDTs, document persistence, cursor presence, and conflict resolution." },
+          { id: "d35-t5", title: "Google Onsite Round 5: Googleyness & Leadership (45 min)", category: "Behavioral", company: "Google", mins: 45, twist: "Simulate 5 behavioral questions aloud: ambiguity, conflict, feedback, inclusion, and responsible AI." },
+          { id: "d35-t6", title: "Onsite Post-Mortem & Bug Log", category: "Review", company: "Google", mins: 60, twist: "Review every hesitation or bug from the 5 rounds and log fixes in your Night Audit notes." }
+        ]
+      },
+      {
+        date: "2027-01-31", dayOfWeek: "Sunday", week: 5, isWeekend: true, hours: 5.0,
+        theme: "FULL AMAZON L5 SIMULATION & FINAL READINESS SIGN-OFF",
+        tasks: [
+          { id: "d36-t1", title: "Amazon Loop Round 1: DSA + 2 LP Questions (55 min)", category: "Mock", company: "Amazon", mins: 55, twist: "20 min LP (Ownership/Dive Deep) + 35 min bug-free runnable DSA." },
+          { id: "d36-t2", title: "Amazon Loop Round 2: LLD — Extensible Elevator / Event Buffer (55 min)", category: "LLD", company: "Amazon", mins: 55, twist: "20 min LP + 35 min clean SOLID classes, interfaces, and thread-safety." },
+          { id: "d36-t3", title: "Amazon Loop Round 3: HLD + Bar Raiser LP Drill (55 min)", category: "HLD", company: "Amazon", mins: 55, twist: "Design Distributed Job Scheduler + deep cross-questioning on 2 LP stories." },
+          { id: "d36-t4", title: "Clear Entire 'Needs Re-solve' Review Queue to Zero", category: "Review", company: "Both", mins: 90, twist: "Re-solve any remaining flagged problems until your Review Queue badge reads 0." },
+          { id: "d36-t5", title: "Final Readiness Audit & Confidence Sign-Off", category: "Review", company: "Both", mins: 45, twist: "Export final JSON backup, review your 1-page STAR sheet, and rest well—you are 100% ready!" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "l4_l5_war_room_v1";
+    let state = {
+      completed: {},   // { taskId: true }
+      flagged: {},     // { taskId: true }
+      notes: {},       // { "YYYY-MM-DD": "string" }
+      theme: "dark"
+    };
+
+    let currentDayIndex = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error("Failed to load state:", e);
+      }
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Failed to save state:", e);
+      }
+    }
+
+    // =========================================================================
+    // 3. THEME & TOAST UTILITIES
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === "dark") {
+        html.classList.add("dark");
+      } else {
+        html.classList.remove("dark");
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 dark:bg-white text-white dark:text-slate-900",
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg fade-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 4. DATE & TAB NAVIGATION
+    // =========================================================================
+    function getTodayIndex() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      const idx = CURRICULUM.findIndex(d => d.date === todayStr);
+      if (idx !== -1) return idx;
+      if (todayStr < CURRICULUM[0].date) return 0;
+      return CURRICULUM.length - 1;
+    }
+
+    function jumpToToday() {
+      currentDayIndex = getTodayIndex();
+      renderMission();
+      showToast(`Jumped to ${CURRICULUM[currentDayIndex].date}`);
+    }
+
+    function changeDay(delta) {
+      const next = currentDayIndex + delta;
+      if (next >= 0 && next < CURRICULUM.length) {
+        currentDayIndex = next;
+        renderMission();
+      }
+    }
+
+    function selectDayByIndex(idx) {
+      currentDayIndex = Number(idx);
+      renderMission();
+    }
+
+    function openDayInMission(idx) {
+      currentDayIndex = idx;
+      switchTab("mission");
+      renderMission();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.className = "tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.className = "tab-btn flex-1 min-w-max px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm";
+
+      if (tabName === "roadmap") { renderHeatmap(); renderRoadmapList(); }
+      if (tabName === "review") { renderReviewQueue(); }
+    }
+
+    // =========================================================================
+    // 5. KPI & ANALYTICS CALCULATIONS
+    // =========================================================================
+    function updateKPIs() {
+      let total = 0, done = 0;
+      let gTotal = 0, gDone = 0;
+      let aTotal = 0, aDone = 0;
+      let flaggedCount = 0;
+
+      CURRICULUM.forEach(day => {
+        day.tasks.forEach(t => {
+          total++;
+          const isDone = !!state.completed[t.id];
+          if (isDone) done++;
+          if (state.flagged[t.id]) flaggedCount++;
+          if (t.company === "Google" || t.company === "Both") { gTotal++; if (isDone) gDone++; }
+          if (t.company === "Amazon" || t.company === "Both") { aTotal++; if (isDone) aDone++; }
+        });
+      });
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const gPct = gTotal ? Math.round((gDone / gTotal) * 100) : 0;
+      const aPct = aTotal ? Math.round((aDone / aTotal) * 100) : 0;
+
+      document.getElementById("kpi-overall").textContent = `${pct}%`;
+      document.getElementById("kpi-overall-count").textContent = `${done}/${total}`;
+      document.getElementById("kpi-overall-bar").style.width = `${pct}%`;
+
+      document.getElementById("kpi-google").textContent = `${gPct}%`;
+      document.getElementById("kpi-google-bar").style.width = `${gPct}%`;
+
+      document.getElementById("kpi-amazon").textContent = `${aPct}%`;
+      document.getElementById("kpi-amazon-bar").style.width = `${aPct}%`;
+
+      // Calculate Streak (consecutive days with >= 1 task completed, counting backward from latest active day)
+      let streak = 0;
+      let foundStart = false;
+      for (let i = CURRICULUM.length - 1; i >= 0; i--) {
+        const dayDone = CURRICULUM[i].tasks.some(t => state.completed[t.id]);
+        if (dayDone) {
+          foundStart = true;
+          streak++;
+        } else if (foundStart) {
+          break;
+        }
+      }
+      document.getElementById("kpi-streak").textContent = streak;
+      document.getElementById("kpi-flagged-summary").textContent = `${flaggedCount} flagged for review`;
+      document.getElementById("review-badge").textContent = flaggedCount;
+
+      // Days left until Jan 31, 2027
+      const end = new Date("2027-01-31T23:59:59");
+      const now = new Date();
+      const diffDays = Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById("kpi-days-left").textContent = Math.min(36, diffDays);
+    }
+
+    // =========================================================================
+    // 6. RENDER TAB 1: TODAY'S MISSION
+    // =========================================================================
+    function populateDaySelector() {
+      const sel = document.getElementById("day-selector");
+      sel.innerHTML = CURRICULUM.map((d, idx) =>
+        `<option value="${idx}">Day ${idx + 1} • ${d.date} (${d.dayOfWeek.slice(0, 3)})</option>`
+      ).join("");
+    }
+
+    function getBadgeHTML(task) {
+      const catColors = {
+        DSA: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+        LLD: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+        HLD: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+        Behavioral: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
+        Mock: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+        Review: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+      };
+      const diffColors = {
+        Easy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+        Medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+        Hard: "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+      };
+      const compColors = {
+        Google: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+        Amazon: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+        Both: "bg-slate-500/15 text-slate-600 dark:text-slate-300"
+      };
+
+      let html = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catColors[task.category] || ''}">${task.category}</span>`;
+      if (task.difficulty) {
+        html += `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${diffColors[task.difficulty] || ''}">${task.difficulty}</span>`;
+      }
+      html += `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${compColors[task.company] || ''}">${task.company}</span>`;
+      html += `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800">${task.mins}m</span>`;
+      return html;
+    }
+
+    function renderMission() {
+      const day = CURRICULUM[currentDayIndex];
+      document.getElementById("day-selector").value = currentDayIndex;
+      document.getElementById("btn-prev-day").disabled = currentDayIndex === 0;
+      document.getElementById("btn-next-day").disabled = currentDayIndex === CURRICULUM.length - 1;
+
+      document.getElementById("day-week-badge").textContent = `Week ${day.week} • Day ${currentDayIndex + 1}/36`;
+      const typeBadge = document.getElementById("day-type-badge");
+      if (day.isWeekend) {
+        typeBadge.textContent = "Weekend Deep Sprint";
+        typeBadge.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300";
+      } else {
+        typeBadge.textContent = "Weekday Focus";
+        typeBadge.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300";
+      }
+      document.getElementById("day-hours-badge").textContent = `Est. ${day.hours} hrs`;
+      document.getElementById("day-theme-title").textContent = `${day.dayOfWeek}, ${day.date} — ${day.theme}`;
+
+      const doneCount = day.tasks.filter(t => state.completed[t.id]).length;
+      const pct = Math.round((doneCount / day.tasks.length) * 100);
+      document.getElementById("day-progress-text").textContent = `${doneCount} / ${day.tasks.length} tasks (${pct}%)`;
+      document.getElementById("day-progress-bar").style.width = `${pct}%`;
+
+      const listEl = document.getElementById("mission-tasks-list");
+      listEl.innerHTML = day.tasks.map(task => {
+        const isDone = !!state.completed[task.id];
+        const isFlagged = !!state.flagged[task.id];
+        return `
+          <div class="bg-white dark:bg-slate-900 border ${isDone ? 'border-emerald-500/40 bg-emerald-500/[0.02]' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 shadow-sm transition">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleTask('${task.id}')"
+                class="mt-1 w-5 h-5 rounded-md border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer accent-emerald-500" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm sm:text-base ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">
+                      ${task.title}
+                    </span>
+                    ${task.url ? `<a href="${task.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition">Solve ↗</a>` : ''}
+                  </div>
+                  <button onclick="toggleFlag('${task.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${isFlagged ? 'bg-rose-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-rose-500/15 hover:text-rose-500'}">
+                    ${isFlagged ? '🚩 Flagged' : '🏳️ Flag Re-solve'}
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  ${getBadgeHTML(task)}
+                </div>
+
+                <details class="mt-3 group">
+                  <summary class="cursor-pointer text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline select-none">
+                    💡 AI-Era Follow-up Twist &amp; Execution Drill
+                  </summary>
+                  <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    ${task.twist}
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("day-notes").value = state.notes[day.date] || "";
+    }
+
+    function toggleTask(taskId) {
+      if (state.completed[taskId]) {
+        delete state.completed[taskId];
+      } else {
+        state.completed[taskId] = true;
+      }
+      saveState();
+      updateKPIs();
+      renderMission();
+    }
+
+    function toggleFlag(taskId) {
+      if (state.flagged[taskId]) {
+        delete state.flagged[taskId];
+        showToast("Removed from Review Queue");
+      } else {
+        state.flagged[taskId] = true;
+        showToast("Flagged for Weekend Re-solve", "info");
+      }
+      saveState();
+      updateKPIs();
+      renderMission();
+      if (!document.getElementById("tab-review").classList.contains("hidden")) {
+        renderReviewQueue();
+      }
+    }
+
+    let noteTimeout;
+    function saveDayNotes() {
+      const day = CURRICULUM[currentDayIndex];
+      state.notes[day.date] = document.getElementById("day-notes").value;
+      saveState();
+      const ind = document.getElementById("notes-saved-indicator");
+      ind.classList.remove("opacity-0");
+      clearTimeout(noteTimeout);
+      noteTimeout = setTimeout(() => ind.classList.add("opacity-0"), 1200);
+    }
+
+    // =========================================================================
+    // 7. RENDER TAB 2: 36-DAY ROADMAP & HEATMAP
+    // =========================================================================
+    function renderHeatmap() {
+      const grid = document.getElementById("heatmap-grid");
+      grid.innerHTML = CURRICULUM.map((day, idx) => {
+        const done = day.tasks.filter(t => state.completed[t.id]).length;
+        const ratio = done / day.tasks.length;
+        let bg = "bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700";
+        if (ratio === 1) bg = "bg-emerald-500 text-white border-emerald-400 shadow-sm shadow-emerald-500/20";
+        else if (ratio >= 0.5) bg = "bg-emerald-500/50 text-emerald-950 dark:text-white border-emerald-500/40";
+        else if (ratio > 0) bg = "bg-indigo-500/40 text-indigo-950 dark:text-white border-indigo-500/40";
+
+        const shortDate = day.date.slice(5); // MM-DD
+        return `
+          <button onclick="openDayInMission(${idx})" title="Day ${idx + 1}: ${day.theme} (${done}/${day.tasks.length})"
+            class="p-2 rounded-xl border text-left transition hover:scale-[1.03] ${bg}">
+            <div class="flex items-center justify-between text-[10px] font-mono opacity-80">
+              <span>D${idx + 1}</span>
+              <span>${day.dayOfWeek.slice(0, 2)}</span>
+            </div>
+            <div class="text-xs font-bold mt-0.5">${shortDate}</div>
+            <div class="text-[10px] font-mono mt-0.5">${done}/${day.tasks.length}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderRoadmapList() {
+      const weekFilter = document.getElementById("filter-week").value;
+      const catFilter = document.getElementById("filter-category").value;
+      const list = document.getElementById("roadmap-list");
+
+      const filtered = CURRICULUM.map((d, idx) => ({ ...d, idx })).filter(d => {
+        if (weekFilter !== "all" && String(d.week) !== weekFilter) return false;
+        if (catFilter !== "all" && !d.tasks.some(t => t.category === catFilter)) return false;
+        return true;
+      });
+
+      list.innerHTML = filtered.map(day => {
+        const tasks = catFilter === "all" ? day.tasks : day.tasks.filter(t => t.category === catFilter);
+        const done = tasks.filter(t => state.completed[t.id]).length;
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-xs font-mono font-bold text-indigo-500">Day ${day.idx + 1} • ${day.date} (${day.dayOfWeek})</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${day.theme}</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-semibold text-slate-500">${done}/${tasks.length} done</span>
+                <button onclick="openDayInMission(${day.idx})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition">
+                  Open Day →
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${tasks.map(t => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border ${state.completed[t.id] ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 line-through' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">
+                  ${state.completed[t.id] ? '✓' : '○'} ${t.title}
+                </span>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 8. RENDER TAB 3: REVIEW QUEUE
+    // =========================================================================
+    function renderReviewQueue() {
+      const container = document.getElementById("review-queue-list");
+      const flaggedItems = [];
+      CURRICULUM.forEach((day, idx) => {
+        day.tasks.forEach(t => {
+          if (state.flagged[t.id]) flaggedItems.push({ ...t, dayDate: day.date, dayIdx: idx });
+        });
+      });
+
+      if (flaggedItems.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <div class="text-3xl mb-2">🎉</div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Review Queue is Empty!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Flag any tricky problem in Today's Mission to schedule it for weekend spaced repetition.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = flaggedItems.map(item => `
+        <div class="bg-white dark:bg-slate-900 border border-rose-500/30 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono text-slate-500">Day ${item.dayIdx + 1} (${item.dayDate})</span>
+              <span class="font-bold text-slate-900 dark:text-white">${item.title}</span>
+              ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-500 hover:underline">LeetCode ↗</a>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">${getBadgeHTML(item)}</div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 pt-1"><strong>Twist:</strong> ${item.twist}</p>
+          </div>
+          <button onclick="toggleFlag('${item.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            ✓ Mark Mastered
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 9. GOOGLE CALENDAR .ICS GENERATOR (72 EVENTS WITH VALARM)
+    // =========================================================================
+    function escapeICS(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+    }
+
+    function formatICSDateTime(dateStr, timeStr) {
+      const d = dateStr.replace(/-/g, "");
+      const t = timeStr.replace(/:/g, "") + "00";
+      return `${d}T${t}`;
+    }
+
+    function addMinutesToTime(timeStr, minsToAdd) {
+      const [h, m] = timeStr.split(":").map(Number);
+      const total = h * 60 + m + minsToAdd;
+      const nh = String(Math.floor(total / 60) % 24).padStart(2, "0");
+      const nm = String(total % 60).padStart(2, "0");
+      return `${nh}:${nm}`;
+    }
+
+    function downloadICS() {
+      const morningTime = document.getElementById("ics-morning-time").value || "08:00";
+      const nightTime = document.getElementById("ics-night-time").value || "22:00";
+      const tz = document.getElementById("ics-timezone").value.trim() || "Asia/Kolkata";
+      const trackerUrl = document.getElementById("ics-tracker-url").value.trim();
+
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//L4L5 Interview War Room//2026-2027//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Google L4 & Amazon L5 Prep",
+        `X-WR-TIMEZONE:${tz}`
+      ];
+
+      const dtstamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+      CURRICULUM.forEach((day, idx) => {
+        const dayNum = idx + 1;
+        const taskBullets = day.tasks.map((t, i) => `${i + 1}. [${t.category}] ${t.title} (${t.mins}m)`).join("\n");
+        const urlNote = trackerUrl ? `\n\nTracker: ${trackerUrl}` : "";
+
+        // Event 1: Morning Check-in
+        const mStart = formatICSDateTime(day.date, morningTime);
+        const mEnd = formatICSDateTime(day.date, addMinutesToTime(morningTime, 15));
+        const mDesc = `Day ${dayNum}/36 (${day.dayOfWeek}) — Est. ${day.hours} hrs\n\nToday's Tasks:\n${taskBullets}\n\nRule: Plain editor, explain out loud, dry-run edge cases.${urlNote}`;
+
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:warroom-d${dayNum}-morning@l4l5prep.local`,
+          `DTSTAMP:${dtstamp}`,
+          `DTSTART;TZID=${tz}:${mStart}`,
+          `DTEND;TZID=${tz}:${mEnd}`,
+          `SUMMARY:${escapeICS(`🎯 Prep Day ${dayNum}: ${day.theme}`)}`,
+          `DESCRIPTION:${escapeICS(mDesc)}`,
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:Morning Interview Prep Check-in",
+          "TRIGGER:PT0M",
+          "END:VALARM",
+          "END:VEVENT"
+        );
+
+        // Event 2: Night Completion Audit
+        const nStart = formatICSDateTime(day.date, nightTime);
+        const nEnd = formatICSDateTime(day.date, addMinutesToTime(nightTime, 15));
+        const nDesc = `Night Audit for Day ${dayNum}/36:\n- Did you complete all ${day.tasks.length} tasks?\n- Flag any shaky problems for Weekend Re-solve.\n- Write 2 lines in your Night Audit notes.${urlNote}`;
+
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:warroom-d${dayNum}-night@l4l5prep.local`,
+          `DTSTAMP:${dtstamp}`,
+          `DTSTART;TZID=${tz}:${nStart}`,
+          `DTEND;TZID=${tz}:${nEnd}`,
+          `SUMMARY:${escapeICS(`✅ Night Audit: Did you finish Day ${dayNum}?`)}`,
+          `DESCRIPTION:${escapeICS(nDesc)}`,
+          "BEGIN:VALARM",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:Night Interview Prep Audit",
+          "TRIGGER:PT0M",
+          "END:VALARM",
+          "END:VEVENT"
+        );
+      });
+
+      lines.push("END:VCALENDAR");
+
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "L4_L5_Interview_War_Room_72_Events.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded 72-event .ics file! Import into Google Calendar.", "success");
+    }
+
+    function quickExportICS() {
+      downloadICS();
+    }
+
+    // =========================================================================
+    // 10. JSON EXPORT / IMPORT / RESET
+    // =========================================================================
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `war_room_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Progress exported as JSON!", "success");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed !== "object" || !parsed.completed) throw new Error("Invalid format");
+          state = {
+            completed: parsed.completed || {},
+            flagged: parsed.flagged || {},
+            notes: parsed.notes || {},
+            theme: parsed.theme || state.theme
+          };
+          saveState();
+          applyTheme();
+          updateKPIs();
+          renderMission();
+          showToast("Progress imported successfully!", "success");
+        } catch (err) {
+          showToast("Invalid JSON backup file.", "error");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById("reset-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmResetProgress() {
+      state.completed = {};
+      state.flagged = {};
+      state.notes = {};
+      saveState();
+      closeResetModal();
+      updateKPIs();
+      renderMission();
+      renderReviewQueue();
+      showToast("All progress has been reset.", "info");
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE APP
+    // =========================================================================
+    window.onload = function () {
+      loadState();
+      populateDaySelector();
+      currentDayIndex = getTodayIndex();
+      updateKPIs();
+      switchTab("mission");
+      renderMission();
+    };
+  </script>
+</body>
+</html>
